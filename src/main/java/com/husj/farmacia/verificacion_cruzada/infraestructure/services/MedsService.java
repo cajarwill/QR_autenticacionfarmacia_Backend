@@ -88,13 +88,13 @@ public class MedsService {
                         pr.IPRREGSAN AS registroSanitario,
                         inn.IFICANTID AS cantidad,
                         alm.IALNOMBRE AS almacen
-                        AND lot.ILSFECVEN >= GETDATE()
                     FROM INNFISICO inn
                     INNER JOIN INNPRODUC pr ON pr.oid = inn.INNPRODUC
                     INNER JOIN INNLOTSER lot ON lot.oid = inn.INNLOTSER
                     INNER JOIN INNALMACE alm ON alm.oid = inn.INNALMACE
                     WHERE pr.IPRTIPPRO = 2
                     AND alm.IALNOMBRE LIKE 'BODEGA FARMACIA'
+                    AND lot.ILSFECVEN >= GETDATE()                    
                     AND pr.iprcodigo = ?
                 """,
                 (rs, rowNum) -> new Med(
