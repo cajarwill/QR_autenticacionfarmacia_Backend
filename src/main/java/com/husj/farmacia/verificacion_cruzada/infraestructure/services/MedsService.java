@@ -26,27 +26,27 @@ public class MedsService {
     public List<Med> listAllMeds(String pattern) {
         List<Med> medicaList = dinamicaDataSource.query(
                 """
-                    SELECT 
-                        pr.OID as id,
-                        pr.iprcodigo AS codigo, 
-                        pr.iprpriact AS principioActivo,
-                        pr.IPRFORFAR AS formaFarmaceutica, 
-                        pr.IPRCONCEN AS concentracion, 
-                        lot.ILSCODIGO AS lote, 
-                        lot.ILSFECVEN AS vencimiento, 
-                        pr.IPRPRESCOM AS presentacionComercial, 
-                        pr.IPRREGSAN AS registroSanitario, 
-                        inn.IFICANTID AS cantidad, 
-                        alm.IALNOMBRE AS almacen 
-                    FROM INNFISICO inn
-                    INNER JOIN INNPRODUC pr ON pr.oid = inn.INNPRODUC
-                    INNER JOIN INNLOTSER lot ON lot.oid = inn.INNLOTSER
-                    INNER JOIN INNALMACE alm ON alm.oid = inn.INNALMACE
-                    WHERE alm.IALNOMBRE LIKE 'BODEGA FARMACIA'
-                    AND pr.IPRTIPPRO = 2 
-                    AND lot.ILSFECVEN >= GETDATE()
-                    AND pr.iprpriact LIKE ?
-                """,
+                            SELECT
+                                pr.OID as id,
+                                pr.iprcodigo AS codigo,
+                                pr.iprpriact AS principioActivo,
+                                pr.IPRFORFAR AS formaFarmaceutica,
+                                pr.IPRCONCEN AS concentracion,
+                                lot.ILSCODIGO AS lote,
+                                lot.ILSFECVEN AS vencimiento,
+                                pr.IPRPRESCOM AS presentacionComercial,
+                                pr.IPRREGSAN AS registroSanitario,
+                                inn.IFICANTID AS cantidad,
+                                alm.IALNOMBRE AS almacen
+                            FROM INNFISICO inn
+                            INNER JOIN INNPRODUC pr ON pr.oid = inn.INNPRODUC
+                            INNER JOIN INNLOTSER lot ON lot.oid = inn.INNLOTSER
+                            INNER JOIN INNALMACE alm ON alm.oid = inn.INNALMACE
+                            WHERE alm.IALNOMBRE LIKE 'BODEGA FARMACIA'
+                            AND pr.IPRTIPPRO = 2
+                            AND lot.ILSFECVEN >= GETDATE()
+                            AND pr.iprpriact LIKE ?
+                        """,
                 (rs, rowNum) -> new Med(
                         rs.getInt("id"),
                         rs.getString("codigo"),
@@ -58,45 +58,42 @@ public class MedsService {
                         rs.getString("presentacionComercial"),
                         rs.getString("registroSanitario"),
                         rs.getInt("cantidad"),
-                        rs.getString("almacen")
-                ),
-                "%" + pattern + "%"
-        );
+                        rs.getString("almacen")),
+                "%" + pattern + "%");
         return medicaList;
     }
 
-    public List<String> generateBarCodes(List<Med> meds){
+    public List<String> generateBarCodes(List<Med> meds) {
         List<String> codes = new ArrayList<>();
         meds.forEach(med -> {
-            codes.add(this.getBarCodeFromMed(med.getId(), med.getLote(), med.getCodigo()  ));
+            codes.add(this.getBarCodeFromMed(med.getId(), med.getLote(), med.getCodigo()));
         });
         return codes;
     }
 
-    public Med getMedFromDinamica(String medId){
+    public Med getMedFromDinamica(String medId) {
         List<Med> medicaList = dinamicaDataSource.query(
                 """
-                    SELECT
-                        pr.OID AS id,
-                        pr.iprcodigo AS codigo,                        \s
-                        pr.iprpriact AS principioActivo,
-                        pr.IPRFORFAR AS formaFarmaceutica,
-                        pr.IPRCONCEN AS concentracion,
-                        lot.ILSCODIGO AS lote,
-                        lot.ILSFECVEN AS vencimiento,
-                        pr.IPRPRESCOM AS presentacionComercial,
-                        pr.IPRREGSAN AS registroSanitario,
-                        inn.IFICANTID AS cantidad,
-                        alm.IALNOMBRE AS almacen
-                    FROM INNFISICO inn
-                    INNER JOIN INNPRODUC pr ON pr.oid = inn.INNPRODUC
-                    INNER JOIN INNLOTSER lot ON lot.oid = inn.INNLOTSER
-                    INNER JOIN INNALMACE alm ON alm.oid = inn.INNALMACE
-                    WHERE pr.IPRTIPPRO = 2
-                    AND alm.IALNOMBRE LIKE 'BODEGA FARMACIA'
-                    AND lot.ILSFECVEN >= GETDATE()                    
-                    AND pr.iprcodigo = ?
-                """,
+                            SELECT
+                                pr.OID AS id,
+                                pr.iprcodigo AS codigo,
+                                pr.iprpriact AS principioActivo,
+                                pr.IPRFORFAR AS formaFarmaceutica,
+                                pr.IPRCONCEN AS concentracion,
+                                lot.ILSCODIGO AS lote,
+                                lot.ILSFECVEN AS vencimiento,
+                                pr.IPRPRESCOM AS presentacionComercial,
+                                pr.IPRREGSAN AS registroSanitario,
+                                inn.IFICANTID AS cantidad,
+                                alm.IALNOMBRE AS almacen
+                            FROM INNFISICO inn
+                            INNER JOIN INNPRODUC pr ON pr.oid = inn.INNPRODUC
+                            INNER JOIN INNLOTSER lot ON lot.oid = inn.INNLOTSER
+                            INNER JOIN INNALMACE alm ON alm.oid = inn.INNALMACE
+                            WHERE pr.IPRTIPPRO = 2
+                            AND alm.IALNOMBRE LIKE 'BODEGA FARMACIA'
+                            AND pr.iprcodigo = ?
+                        """,
                 (rs, rowNum) -> new Med(
                         rs.getInt("id"),
                         rs.getString("codigo"),
@@ -108,39 +105,36 @@ public class MedsService {
                         rs.getString("presentacionComercial"),
                         rs.getString("registroSanitario"),
                         rs.getInt("cantidad"),
-                        rs.getString("almacen")
-                ),
-                medId
-        );
+                        rs.getString("almacen")),
+                medId);
         return medicaList.isEmpty() ? null : medicaList.get(0);
     }
 
-    public Med getMedFromDinamica(String medId, String codigo, String lote ){
+    public Med getMedFromDinamica(String medId, String codigo, String lote) {
         List<Med> medicaList = dinamicaDataSource.query(
                 """
-                    SELECT 
-                        pr.OID AS id,
-                        pr.iprcodigo AS codigo,                         
-                        pr.iprpriact AS principioActivo,
-                        pr.IPRFORFAR AS formaFarmaceutica, 
-                        pr.IPRCONCEN AS concentracion, 
-                        lot.ILSCODIGO AS lote, 
-                        lot.ILSFECVEN AS vencimiento, 
-                        pr.IPRPRESCOM AS presentacionComercial, 
-                        pr.IPRREGSAN AS registroSanitario, 
-                        inn.IFICANTID AS cantidad, 
-                        alm.IALNOMBRE AS almacen 
-                    FROM INNFISICO inn
-                    INNER JOIN INNPRODUC pr ON pr.oid = inn.INNPRODUC
-                    INNER JOIN INNLOTSER lot ON lot.oid = inn.INNLOTSER
-                    INNER JOIN INNALMACE alm ON alm.oid = inn.INNALMACE
-                    WHERE alm.IALNOMBRE LIKE 'BODEGA FARMACIA'
-                    AND pr.IPRTIPPRO = 2 
-                    AND lot.ILSFECVEN >= GETDATE()
-                    AND pr.OID = ?
-                    AND pr.iprcodigo = ?
-                    AND lot.ILSCODIGO = ?
-                """,
+                            SELECT
+                                pr.OID AS id,
+                                pr.iprcodigo AS codigo,
+                                pr.iprpriact AS principioActivo,
+                                pr.IPRFORFAR AS formaFarmaceutica,
+                                pr.IPRCONCEN AS concentracion,
+                                lot.ILSCODIGO AS lote,
+                                lot.ILSFECVEN AS vencimiento,
+                                pr.IPRPRESCOM AS presentacionComercial,
+                                pr.IPRREGSAN AS registroSanitario,
+                                inn.IFICANTID AS cantidad,
+                                alm.IALNOMBRE AS almacen
+                            FROM INNFISICO inn
+                            INNER JOIN INNPRODUC pr ON pr.oid = inn.INNPRODUC
+                            INNER JOIN INNLOTSER lot ON lot.oid = inn.INNLOTSER
+                            INNER JOIN INNALMACE alm ON alm.oid = inn.INNALMACE
+                            WHERE alm.IALNOMBRE LIKE 'BODEGA FARMACIA'
+                            AND pr.IPRTIPPRO = 2
+                            AND pr.OID = ?
+                            AND pr.iprcodigo = ?
+                            AND lot.ILSCODIGO = ?
+                        """,
                 (rs, rowNum) -> new Med(
                         rs.getInt("id"),
                         rs.getString("codigo"),
@@ -152,13 +146,10 @@ public class MedsService {
                         rs.getString("presentacionComercial"),
                         rs.getString("registroSanitario"),
                         rs.getInt("cantidad"),
-                        rs.getString("almacen")
-                ),
-                medId, codigo, lote
-        );
+                        rs.getString("almacen")),
+                medId, codigo, lote);
         return medicaList.isEmpty() ? null : medicaList.get(0);
     }
-
 
     public String getBarCodeFromMed(Integer medId, String lote, String codigo) {
         MedEntityId entityId = new MedEntityId();
@@ -186,6 +177,5 @@ public class MedsService {
 
         return entity.getBarCode();
     }
-
 
 }
